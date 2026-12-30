@@ -36,9 +36,9 @@ class contrastDataset(Dataset):
         self.split_cand = defaultdict(list)
         for i, item in enumerate(self.cand_):
             self.split_cand[item[0].split('/')[0]].append(i)
-        self.balanced = config.get('balanced', False)
+        self.balanced = split == 'train' and config.get('balanced', False)
         print(len(self.cand_))
-        if self.balanced and split in ['train']:
+        if self.balanced:
             if config.get('balance_cnt', False):
                 self.balance_cnt = config.balance_cnt
             else:
