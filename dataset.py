@@ -370,7 +370,7 @@ class contrastDataset(Dataset):
             if idx[1] <= self.nfsel:
                 fid = torch.arange(idx[1])
             else:
-                sid = np.random.randint(idx[1] - self.nfsel)
+                sid = np.random.randint(idx[1] - self.nfsel + 1)
                 fid = torch.arange(sid, sid + self.nfsel)
         elif self.sample == 2:
             fid = torch.arange(idx[1])
