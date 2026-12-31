@@ -17,7 +17,7 @@ import wandb
 from torch.utils.tensorboard import SummaryWriter
 from utils.utils import backup_config_file, create_logger, set_seed
 from utils.optimizer import build_optimizer, build_lr_scheduler
-from dataset import load_data_norm, get_preprocess_fn, get_collate_fn, contrastDataset, contrastEvalDataset
+from dataset import get_preprocess_fn, get_collate_fn, contrastDataset, contrastEvalDataset
 from engine import make_train_one_epoch, evaluate
 from models import get_model, get_loss, get_metric
 import time
@@ -85,19 +85,18 @@ if __name__ == '__main__':
     
     logger.info("Start evaluation...")
     eval_epoch = config.get('eval_epoch', 1000)
-    if os.path.exists(os.path.join(config.RUN_PATH, f'epoch_{eval_epoch}.pt')):
-        checkpoint = torch.load(os.path.join(config.RUN_PATH, f'epoch_{i}.pt'), map_location='cpu')
-        network.load_state_dict(checkpoint['model_state'], strict=False)
-        start_epoch = checkpoint['epoch'] + 1
-        global_step = checkpoint['global_step'] + 1
-    
-        eval_stats = evaluate(network, metric, test_loader, test_preprocess_fn, writer, start_epoch)
-        log_stats = {**{f'test_{k}': v for k, v in eval_stats.items()}, 'epoch': start_epoch,}
-        logger.info(json.dumps(log_stats))
-        wandb_log = {}
-        if config.get('USE_WANDB', False):
-            wandb_log.update({k: v for k, v in log_stats.items() if v != []})
-            wandb.log(wandb_log)
+    checkpoint_path = os.path.join(config.RUN_PATH, f'epoch_{eval_epoch}.pt')
+    checkpoint = torch.load(checkpoint_path, map_location='cpu')
+    network.load_state_dict(checkpoint['model_state'], strict=False)
+    start_epoch = checkpoint['epoch'] + 1
+
+    eval_stats = evaluate(network, metric, test_loader, test_preprocess_fn, writer, start_epoch)
+    log_stats = {**{f'test_{k}': v for k, v in eval_stats.items()}, 'epoch': start_epoch,}
+    logger.info(json.dumps(log_stats))
+    wandb_log = {}
+    if config.get('USE_WANDB', False):
+        wandb_log.update({k: v for k, v in log_stats.items() if v != []})
+        wandb.log(wandb_log)
     logger.info("Evaluation finished.")
 
 
