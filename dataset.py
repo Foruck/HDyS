@@ -431,7 +431,7 @@ def get_preprocess_fn(config, device):
             # preprocess: 
             # 1. random XOY orientation augmentation, optional
             # 2. prepare input
-            batch_real, batch_sim, batch_smpl, batch_mia, batch_mint, batch_glink, batch_realarm, batch_phc = batch
+            batch_real, batch_sim, batch_smpl, batch_mia, batch_mint, batch_glink = batch
             if len(batch_real) > 0 and batch_real['mpos'].shape[0] > 0:
                 for key in batch_real.keys():
                     batch_real[key] = batch_real[key].to(device)
@@ -858,7 +858,7 @@ def get_preprocess_fn(config, device):
         return preprocess_fn
 
 def get_collate_fn(config):
-    if config.get('MODE', None) in ['raw']:
+    if config.get('MODE', 'raw') in ['raw']:
         def collate_fn(data):
             batch_smpl = defaultdict(list)
             batch_sim  = defaultdict(list)
