@@ -120,8 +120,8 @@ if __name__ == '__main__':
         shuffle=True if not config.TRAIN.DEBUG else False,
         drop_last=True,
         num_workers=config.TRAIN.NUM_WORKERS,
-        persistent_workers=True,
-        prefetch_factor=config.TRAIN.PREFETCH,
+        persistent_workers=config.TRAIN.NUM_WORKERS > 0,
+        prefetch_factor=config.TRAIN.PREFETCH if config.TRAIN.NUM_WORKERS > 0 else None,
         collate_fn=get_collate_fn(config.DATASET.TRAIN),
     )
     train_preprocess_fn = get_preprocess_fn(config.DATASET.TRAIN, device)
@@ -137,8 +137,8 @@ if __name__ == '__main__':
         shuffle=False,
         drop_last=False,
         num_workers=config.TEST.NUM_WORKERS,
-        persistent_workers=True,
-        prefetch_factor=config.TEST.PREFETCH,
+        persistent_workers=config.TEST.NUM_WORKERS > 0,
+        prefetch_factor=config.TEST.PREFETCH if config.TEST.NUM_WORKERS > 0 else None,
         collate_fn=get_collate_fn(config.DATASET.TEST),
     )
     test_preprocess_fn  = get_preprocess_fn(config.DATASET.TEST, device)
