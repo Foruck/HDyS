@@ -159,7 +159,7 @@ def train_one_epoch_FD_scale(model: torch.nn.Module, criterion: torch.nn.Module,
             loss_dict.update(criterion.loss_torque(input_mint, output_mint, 'mtau', 'mar'))
             loss_dict.update(criterion.loss_acc(input_mint, output_mint, 'mint'))
             loss_dict.update(criterion.loss_jacc(input_mint, output_mint, 'mint'))
-            loss_dict.update(criterion.loss_nce(output_real, 'real'))
+            loss_dict.update(criterion.loss_nce(output_mint, 'mint'))
         if input_mia is not None:
             output_mia = model(input_mia, 'mia')
             loss_dict.update(criterion.loss_torque(input_mia, output_mia, 'etau', 'joi'))
