@@ -705,8 +705,7 @@ class MoTrastAEFD_Large(MoTrastAEFD):
             z_smp = self.positional_encoder(z_smp_)        # B, L, C
             z_smp = z_smp.permute(1, 0, 2)                 # L, B, C
             z_smp = self.temp_composer(z_smp)              # L, B, C
-            mtau_smp = self.grf_dec(z_smp)                 # L, B, stau
-            mtau_smp = mtau_smp.permute(1, 0, 2)           # B, L, stau
+            grf_smp = self.grf_dec(z_smp).permute(1, 0, 2)  # B, L, 6
             
             x_joi  = self.joi_inProj(batch['joi'])         # N, L, J, C
             N, L, J, C = x_joi.shape
@@ -716,8 +715,7 @@ class MoTrastAEFD_Large(MoTrastAEFD):
             z_joi  = self.positional_encoder(z_joi_)  # B, L, C
             z_joi  = z_joi.permute(1, 0, 2)           # L, B, C
             z_joi = self.temp_composer(z_joi)        # L, B, C
-            mtau_joi = self.grf_dec(z_joi) # L, B, stau
-            mtau_joi = mtau_joi.permute(1, 0, 2)     # B, L, stau
+            grf_joi = self.grf_dec(z_joi).permute(1, 0, 2)  # B, L, 6
             
             x_mar  = self.mar_inProj(batch['mar'])         # N, L, J, C
             N, L, J, C = x_mar.shape
@@ -727,12 +725,11 @@ class MoTrastAEFD_Large(MoTrastAEFD):
             z_mar  = self.positional_encoder(z_mar_)  # B, L, C
             z_mar  = z_mar.permute(1, 0, 2)           # L, B, C
             z_mar  = self.temp_composer(z_mar)        # L, B, C
-            grf_mar = self.grf_dec(z_mar)             # L, B, etau
-            grf_mar = grf_mar.permute(1, 0, 2)        # B, L, etau
+            grf_mar = self.grf_dec(z_mar).permute(1, 0, 2)  # B, L, 6
             output = {
-                'z_smp': z_smp_,
-                'z_joi': z_joi_,
-                'z_mar': z_mar_,
+                'z_smp': z_smp_.flatten(0, 1),
+                'z_joi': z_joi_.flatten(0, 1),
+                'z_mar': z_mar_.flatten(0, 1),
                 'grf_smp': grf_smp,
                 'grf_joi': grf_joi,
                 'grf_mar': grf_mar,
